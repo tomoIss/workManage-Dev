@@ -76,12 +76,32 @@ async function apiCreateClass(className) {
  */
 async function apiAddTask(className, payload) {
     const url = `${API_URL}/work/${encodeURIComponent(className)}`;
+
+    // 自分の端末の Push endpoint を取得（取得できなければ空文字）
+    let pushEndpoint = "";
+    try {
+        if ("serviceWorker" in navigator && "PushManager" in window) {
+            const reg = await navigator.serviceWorker.getRegistration();
+            if (reg) {
+                const sub = await reg.pushManager.getSubscription();
+                if (sub) pushEndpoint = sub.endpoint;
+            }
+        }
+    } catch (e) {
+        console.warn("Push endpoint取得スキップ:", e);
+    }
+
+    const headers = {
+        "Content-Type": "application/json"
+    };
+    if (pushEndpoint) {
+        headers["X-Push-Endpoint"] = pushEndpoint;
+    }
+
     const res = await fetchWithRetry(url, {
         method: "POST",
         mode: "cors",
-        headers: {
-            "Content-Type": "application/json"
-        },
+        headers: headers,
         body: JSON.stringify(payload)
     });
     return await res.json();
