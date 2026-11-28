@@ -1,6 +1,6 @@
 const CACHE_PREFIX = 'kadai-kanri-dev-';
 // ★ SWの中身を変えたのでバージョンを上げておく（例: v1.7）
-const CACHE_NAME = CACHE_PREFIX + 'v1.7';
+const CACHE_NAME = CACHE_PREFIX + 'v2.1';
 
 const urlsToCache = [
   './',
